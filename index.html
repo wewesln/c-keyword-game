@@ -11,11 +11,8 @@
   body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:#1a1a2e; color:#eee; display:flex; justify-content:center; align-items:center; min-height:100vh; }
   .game { background:#16213e; border-radius:16px; padding:24px; width:94%; max-width:520px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   h1 { margin-top:0; font-size:1.6rem; color:#e94560; letter-spacing:2px; }
-  .intro {
-    background: #0f3460; border-radius: 10px; padding: 14px 16px; margin: 12px 0 18px;
-    font-size: 0.95rem; line-height: 1.55; text-align: left; color: #ddd;
-  }
-  .intro strong { color: #e94560; }
+  .intro { background:#0f3460; border-radius:10px; padding:14px 16px; margin:12px 0 18px; font-size:0.95rem; line-height:1.55; text-align:left; color:#ddd; }
+  .intro strong { color:#e94560; }
   .settings, .room-section { display:flex; flex-direction:column; gap:10px; align-items:center; margin-bottom:14px; }
   input, select { padding:7px 10px; font-size:.95rem; border-radius:6px; border:none; text-align:center; width:160px; }
   #qrcode { background:white; padding:10px; border-radius:8px; margin:8px 0; min-height:160px; display:flex; align-items:center; justify-content:center; }
@@ -38,12 +35,12 @@
   .leaderboard div { padding:4px 0; border-bottom:1px solid #333; }
   .hidden { display:none; }
   .room-code-big { font-size:1.4rem; letter-spacing:2px; margin:6px 0; color:#e94560; }
+  button:disabled { opacity:0.5; cursor:not-allowed; }
 </style>
 </head>
 <body>
 <div class="game">
   <h1>C叭答</h1>
-
   <div class="intro">
     <strong>遊戲介紹</strong><br>
     這是一個幫助你熟悉 <strong>C 語言關鍵字</strong> 的小遊戲。<br><br>
@@ -51,7 +48,7 @@
     • 答對 <strong>+1 分</strong><br>
     • 答錯 <strong>-1 分</strong><br>
     • 時間到沒作答 <strong>不扣分</strong><br><br>
-    支援單人練習與線上多人對戰（最多 50 人），結束後會顯示排行榜。快來挑戰自己對 C 關鍵字的熟悉程度吧！
+    支援單人練習與線上多人對戰（最多 50 人），結束後會顯示排行榜。
   </div>
 
   <div class="settings" id="settings">
@@ -107,7 +104,7 @@ const nonKeywords = ["include","printf","main","integer","function","array","poi
 let peer, isHost = false, roomId = "", players = [], myId = "", myName = "玩家", myScore = 0;
 let round = 1, maxRounds = 10, timePerQuestion = 7, timeLeft = 7;
 let timerInterval, currentIsKeyword = false, currentWord = "", previousWord = "", answered = false, voiceEnabled = true, isOnline = false;
-let audioCtx;
+let audioCtx, myConn = null;
 
 function getAudioCtx() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
 function playTone(f, d, t="sine", v=0.16) {
@@ -146,24 +143,22 @@ function broadcast(data) {
 function updatePlayerList() {
   const el = document.getElementById("playerList");
   el.innerHTML = players.map(p => `${p.name} (${p.score}分)`).join("<br>") || "等待玩家加入...";
-  if (players.length > 0) document.getElementById("beginBtn").style.display = "inline-block";
+  if (players.length > 0 && isHost) document.getElementById("beginBtn").style.display = "inline-block";
 }
 
 function generateQR(url) {
   const qrDiv = document.getElementById("qrcode");
   qrDiv.innerHTML = "";
   if (typeof QRCode !== "undefined") {
-    new QRCode(qrDiv, {
-      text: url,
-      width: 160,
-      height: 160,
-      colorDark: "#000000",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
-    });
+    new QRCode(qrDiv, { text: url, width: 160, height: 160, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
   } else {
     qrDiv.innerHTML = "<div style='color:#666;padding:20px'>QR 載入失敗<br>請直接使用上方代碼</div>";
   }
+}
+
+function setButtonsEnabled(enabled) {
+  document.getElementById("yesBtn").disabled = !enabled;
+  document.getElementById("noBtn").disabled = !enabled;
 }
 
 function start() {
@@ -196,25 +191,32 @@ function start() {
     generateQR(link);
     updatePlayerList();
   });
+  peer.on("error", err => {
+    alert("連線失敗：" + err.type);
+    console.error(err);
+  });
 
   peer.on("connection", conn => {
     if (players.length >= 50) { conn.close(); return; }
-    conn.on("data", data => {
-      if (data.type === "join") {
-        const player = { id: conn.peer, name: data.name || "玩家", score: 0, conn };
-        players.push(player);
-        updatePlayerList();
-        conn.on("data", d => {
-          if (d.type === "score") {
-            player.score = d.score;
+    conn.on("open", () => {
+      conn.on("data", data => {
+        if (data.type === "join") {
+          const player = { id: conn.peer, name: data.name || "玩家", score: 0, conn };
+          players.push(player);
+          updatePlayerList();
+        }
+        if (data.type === "score") {
+          const p = players.find(x => x.id === conn.peer);
+          if (p) {
+            p.score = data.score;
             updatePlayerList();
           }
-        });
-        conn.on("close", () => {
-          players = players.filter(p => p.id !== conn.peer);
-          updatePlayerList();
-        });
-      }
+        }
+      });
+      conn.on("close", () => {
+        players = players.filter(p => p.id !== conn.peer);
+        updatePlayerList();
+      });
     });
   });
 }
@@ -225,15 +227,16 @@ function join(id) {
   peer = new Peer();
   peer.on("open", pid => {
     myId = pid;
-    const conn = peer.connect(id);
-    conn.on("open", () => {
-      conn.send({ type: "join", name: myName });
+    myConn = peer.connect(id);
+    myConn.on("open", () => {
+      myConn.send({ type: "join", name: myName });
       document.getElementById("settings").classList.add("hidden");
       document.getElementById("gameArea").classList.remove("hidden");
       document.getElementById("myScore").innerHTML = `${myName} 的分數：<b>0</b>`;
-      conn.on("data", data => handleHostMessage(data));
+      myConn.on("data", data => handleHostMessage(data));
     });
   });
+  peer.on("error", err => alert("連線失敗：" + err.type));
 }
 
 function handleHostMessage(data) {
@@ -241,9 +244,11 @@ function handleHostMessage(data) {
     currentWord = data.word;
     currentIsKeyword = data.isKey;
     round = data.round;
+    answered = false;
     document.getElementById("word").textContent = currentWord;
     document.getElementById("word").className = "word";
     document.getElementById("feedback").textContent = "";
+    setButtonsEnabled(true);
     startTimer();
     speak(currentWord);
   }
@@ -263,6 +268,7 @@ function handleHostMessage(data) {
 function showWord() {
   if (round > maxRounds) { finishGame(); return; }
   answered = false;
+  setButtonsEnabled(true);
   if (isHost || !isOnline) currentWord = getUniqueWord();
   document.getElementById("word").textContent = currentWord;
   document.getElementById("word").className = "word";
@@ -274,7 +280,10 @@ function showWord() {
 
 function onAnswer(yes) {
   if (answered) return;
-  answered = true; clearInterval(timerInterval);
+  answered = true;
+  setButtonsEnabled(false);
+  clearInterval(timerInterval);
+
   const correct = yes === currentIsKeyword;
   const wordEl = document.getElementById("word");
   const fb = document.getElementById("feedback");
@@ -294,9 +303,14 @@ function onAnswer(yes) {
     const me = players.find(p => p.id === myId);
     if (me) me.score = myScore;
     updatePlayerList();
+  } else if (myConn && myConn.open) {
+    myConn.send({ type: "score", score: myScore });
   }
-  round++;
-  setTimeout(showWord, 1000);
+
+  if (isHost || !isOnline) {
+    round++;
+    setTimeout(showWord, 1000);
+  }
 }
 
 function startTimer() {
@@ -314,11 +328,14 @@ function startTimer() {
 function onTimeout() {
   if (answered) return;
   answered = true;
+  setButtonsEnabled(false);
   document.getElementById("feedback").textContent = "時間到！未作答";
   document.getElementById("feedback").className = "feedback timeout";
   playTimeout();
-  round++;
-  setTimeout(showWord, 1100);
+  if (isHost || !isOnline) {
+    round++;
+    setTimeout(showWord, 1100);
+  }
 }
 
 function finishGame() {
@@ -344,29 +361,17 @@ function backToTitle() {
   document.getElementById("gameArea").classList.add("hidden");
   document.getElementById("roomSection").classList.add("hidden");
   document.getElementById("settings").classList.remove("hidden");
-  myScore = 0;
-  round = 1;
-  previousWord = "";
-  players = [];
-  if (peer) {
-    try { peer.destroy(); } catch(e) {}
-    peer = null;
-  }
-  isHost = false;
-  isOnline = false;
+  myScore = 0; round = 1; previousWord = ""; players = [];
+  if (peer) { try { peer.destroy(); } catch(e) {} peer = null; }
+  isHost = false; isOnline = false; myConn = null;
 }
 
 function restartGame() {
-  myScore = 0;
-  round = 1;
-  previousWord = "";
-  answered = false;
+  myScore = 0; round = 1; previousWord = ""; answered = false;
   clearInterval(timerInterval);
-
   document.getElementById("resultArea").classList.add("hidden");
   document.getElementById("gameArea").classList.remove("hidden");
   document.getElementById("myScore").innerHTML = `${myName} 的分數：<b>0</b>`;
-
   if (isOnline && isHost) {
     players.forEach(p => p.score = 0);
     updatePlayerList();
@@ -396,7 +401,10 @@ document.getElementById("backToTitleBtn").onclick = backToTitle;
 document.getElementById("restartBtn").onclick = restartGame;
 
 const joinId = new URLSearchParams(location.search).get("join");
-if (joinId) setTimeout(() => join(joinId), 500);
+if (joinId) {
+  document.getElementById("joinCodeInput").value = joinId;
+  document.getElementById("modeSelect").value = "online";
+}
 </script>
 </body>
 </html>
