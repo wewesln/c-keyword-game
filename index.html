@@ -25,7 +25,7 @@
   .word.wrong-effect { animation:shake .5s; box-shadow:0 0 20px #f44336; background:#ffcdd2; }
   @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.1)} 100%{transform:scale(1)} }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
-  .buttons { display:flex; gap:12px; justify-content:center; margin:14px 0; }
+  .buttons { display:flex; gap:12px; justify-content:center; margin:14px 0; flex-wrap:wrap; }
   button { padding:11px 30px; font-size:1.05rem; border:none; border-radius:10px; cursor:pointer; }
   .yes { background:#4caf50; color:white; } .no { background:#f44336; color:white; }
   .start, .restart { background:#0f3460; color:white; padding:11px 26px; margin:4px; }
@@ -87,6 +87,7 @@
       <button class="yes" id="yesBtn">是</button>
       <button class="no" id="noBtn">不是</button>
     </div>
+    <button class="start" id="nextBtn" style="display:none;">下一題</button>
   </div>
 
   <div id="resultArea" class="hidden">
@@ -269,6 +270,7 @@ function showWord() {
   if (round > maxRounds) { finishGame(); return; }
   answered = false;
   setButtonsEnabled(true);
+  document.getElementById("nextBtn").style.display = "none";
   if (isHost || !isOnline) currentWord = getUniqueWord();
   document.getElementById("word").textContent = currentWord;
   document.getElementById("word").className = "word";
@@ -303,11 +305,10 @@ function onAnswer(yes) {
     const me = players.find(p => p.id === myId);
     if (me) me.score = myScore;
     updatePlayerList();
+    document.getElementById("nextBtn").style.display = "inline-block";
   } else if (myConn && myConn.open) {
     myConn.send({ type: "score", score: myScore });
-  }
-
-  if (isHost || !isOnline) {
+  } else if (!isOnline) {
     round++;
     setTimeout(showWord, 1000);
   }
@@ -332,10 +333,18 @@ function onTimeout() {
   document.getElementById("feedback").textContent = "時間到！未作答";
   document.getElementById("feedback").className = "feedback timeout";
   playTimeout();
-  if (isHost || !isOnline) {
+  if (isHost) {
+    document.getElementById("nextBtn").style.display = "inline-block";
+  } else if (!isOnline) {
     round++;
     setTimeout(showWord, 1100);
   }
+}
+
+function nextQuestion() {
+  document.getElementById("nextBtn").style.display = "none";
+  round++;
+  showWord();
 }
 
 function finishGame() {
@@ -397,6 +406,7 @@ document.getElementById("beginBtn").onclick = () => {
 };
 document.getElementById("yesBtn").onclick = () => onAnswer(true);
 document.getElementById("noBtn").onclick = () => onAnswer(false);
+document.getElementById("nextBtn").onclick = nextQuestion;
 document.getElementById("backToTitleBtn").onclick = backToTitle;
 document.getElementById("restartBtn").onclick = restartGame;
 
