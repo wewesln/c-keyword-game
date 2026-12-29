@@ -9,7 +9,7 @@
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:#1a1a2e; color:#eee; display:flex; justify-content:center; align-items:center; min-height:100vh; }
-  .game { background:#16213e; border-radius:16px; padding:24px; width:94%; max-width:520px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .game { background:#16213e; border-radius:16px; padding:24px; width:94%; max-width:560px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   h1 { margin-top:0; font-size:1.6rem; color:#e94560; letter-spacing:2px; }
   .intro { background:#0f3460; border-radius:10px; padding:14px 16px; margin:12px 0 18px; font-size:0.95rem; line-height:1.55; text-align:left; color:#ddd; }
   .intro strong { color:#e94560; }
@@ -36,6 +36,10 @@
   .hidden { display:none; }
   .room-code-big { font-size:1.4rem; letter-spacing:2px; margin:6px 0; color:#e94560; }
   button:disabled { opacity:0.5; cursor:not-allowed; }
+  .learn-list { text-align:left; max-height:60vh; overflow-y:auto; padding:8px; }
+  .keyword-item { background:#0f3460; border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .keyword-name { font-size:1.15rem; font-weight:bold; color:#e94560; margin-bottom:4px; }
+  .keyword-desc { font-size:0.92rem; line-height:1.5; color:#ddd; }
 </style>
 </head>
 <body>
@@ -48,7 +52,7 @@
     • 答對 <strong>+1 分</strong><br>
     • 答錯 <strong>-1 分</strong><br>
     • 時間到沒作答 <strong>不扣分</strong><br><br>
-    支援單人練習與線上多人對戰（最多 50 人），結束後會顯示排行榜。
+    支援單人練習、線上多人對戰與學習模式。
   </div>
 
   <div class="settings" id="settings">
@@ -57,6 +61,7 @@
       <select id="modeSelect">
         <option value="single">單人練習</option>
         <option value="online">線上對戰 (最多50人)</option>
+        <option value="learn">學習模式</option>
       </select>
     </label>
     <label>題數：<input type="number" id="totalRounds" value="10" min="5" max="30"></label>
@@ -90,6 +95,12 @@
     <button class="start" id="nextBtn" style="display:none;">下一題</button>
   </div>
 
+  <div id="learnArea" class="hidden">
+    <h2>C 語言關鍵字學習</h2>
+    <div class="learn-list" id="learnList"></div>
+    <button class="restart" id="learnBackBtn">回到標題</button>
+  </div>
+
   <div id="resultArea" class="hidden">
     <h2>排行榜</h2>
     <div class="leaderboard" id="leaderboard"></div>
@@ -99,7 +110,42 @@
 </div>
 
 <script>
-const keywords = ["auto","break","case","char","const","continue","default","do","double","else","enum","extern","float","for","goto","if","int","long","register","return","short","signed","sizeof","static","struct","switch","typedef","union","unsigned","void","volatile","while"];
+const keywordData = [
+  { name: "auto", desc: "自動儲存類別。現代 C 中很少使用，變數預設就是 auto。", usage: "auto int x = 10; // 等同於 int x = 10;" },
+  { name: "break", desc: "跳出目前的迴圈或 switch。", usage: "for(int i=0;i<10;i++){ if(i==5) break; }" },
+  { name: "case", desc: "switch 中的條件分支。", usage: "switch(x){ case 1: ... break; }" },
+  { name: "char", desc: "字元型別，通常佔 1 byte。", usage: "char c = 'A';" },
+  { name: "const", desc: "宣告常數，值不可修改。", usage: "const int MAX = 100;" },
+  { name: "continue", desc: "跳過本次迴圈剩餘部分，進入下一次迭代。", usage: "for(int i=0;i<10;i++){ if(i%2==0) continue; }" },
+  { name: "default", desc: "switch 中沒有匹配到任何 case 時執行的分支。", usage: "switch(x){ default: printf(\"其他\"); }" },
+  { name: "do", desc: "do-while 迴圈，至少執行一次。", usage: "do { ... } while(condition);" },
+  { name: "double", desc: "雙精度浮點數。", usage: "double pi = 3.14159;" },
+  { name: "else", desc: "if 條件不成立時執行的區塊。", usage: "if(x>0){...} else {...}" },
+  { name: "enum", desc: "列舉型別，用來定義一組具名常數。", usage: "enum Color { RED, GREEN, BLUE };" },
+  { name: "extern", desc: "宣告變數或函數定義在其他檔案。", usage: "extern int globalVar;" },
+  { name: "float", desc: "單精度浮點數。", usage: "float f = 3.14f;" },
+  { name: "for", desc: "for 迴圈。", usage: "for(int i=0; i<10; i++){ ... }" },
+  { name: "goto", desc: "無條件跳轉到標籤（不建議使用）。", usage: "goto label; ... label: ..." },
+  { name: "if", desc: "條件判斷。", usage: "if(x > 0){ ... }" },
+  { name: "int", desc: "整數型別。", usage: "int a = 10;" },
+  { name: "long", desc: "長整數。", usage: "long l = 100000L;" },
+  { name: "register", desc: "建議編譯器將變數放在暫存器（現代編譯器多半忽略）。", usage: "register int i;" },
+  { name: "return", desc: "從函數返回值。", usage: "return 0;" },
+  { name: "short", desc: "短整數。", usage: "short s = 100;" },
+  { name: "signed", desc: "有號型別（預設）。", usage: "signed int x;" },
+  { name: "sizeof", desc: "取得型別或變數佔用的位元組數。", usage: "sizeof(int);" },
+  { name: "static", desc: "靜態變數，生命週期延長或限制作用域。", usage: "static int count = 0;" },
+  { name: "struct", desc: "結構體，將不同型別資料組合成一個單位。", usage: "struct Point { int x; int y; };" },
+  { name: "switch", desc: "多分支選擇結構。", usage: "switch(x){ case 1: ... break; }" },
+  { name: "typedef", desc: "為現有型別定義別名。", usage: "typedef unsigned int uint;" },
+  { name: "union", desc: "聯合體，所有成員共用同一塊記憶體。", usage: "union Data { int i; float f; };" },
+  { name: "unsigned", desc: "無號型別。", usage: "unsigned int u = 10;" },
+  { name: "void", desc: "無型別，常用於函數不回傳值或指標。", usage: "void func(void){}" },
+  { name: "volatile", desc: "告訴編譯器此變數可能被外部修改，不要優化。", usage: "volatile int flag;" },
+  { name: "while", desc: "while 迴圈。", usage: "while(condition){ ... }" }
+];
+
+const keywords = keywordData.map(k => k.name);
 const nonKeywords = ["include","printf","main","integer","function","array","pointer","string","number","true","false","null","define","header","library","variable","loop","condition","class","public","private","print","input","output","file","open","close","hello","world","code","program","compile","run","error","malloc","free","scanf","strlen"];
 
 let peer, isHost = false, roomId = "", players = [], myId = "", myName = "玩家", myScore = 0;
@@ -162,12 +208,30 @@ function setButtonsEnabled(enabled) {
   document.getElementById("noBtn").disabled = !enabled;
 }
 
+function showLearnMode() {
+  document.getElementById("settings").classList.add("hidden");
+  document.getElementById("learnArea").classList.remove("hidden");
+  const list = document.getElementById("learnList");
+  list.innerHTML = keywordData.map(k => `
+    <div class="keyword-item">
+      <div class="keyword-name">${k.name}</div>
+      <div class="keyword-desc"><strong>解釋：</strong>${k.desc}<br><strong>用法：</strong><code>${k.usage}</code></div>
+    </div>
+  `).join("");
+}
+
 function start() {
   myName = document.getElementById("playerName").value.trim() || "玩家";
   const mode = document.getElementById("modeSelect").value;
   maxRounds = +document.getElementById("totalRounds").value || 10;
   timePerQuestion = +document.getElementById("timePerQuestion").value || 7;
   voiceEnabled = document.getElementById("voiceEnabled").checked;
+
+  if (mode === "learn") {
+    showLearnMode();
+    return;
+  }
+
   isOnline = mode === "online";
   myScore = 0; round = 1; previousWord = ""; players = [];
 
@@ -369,6 +433,7 @@ function backToTitle() {
   document.getElementById("resultArea").classList.add("hidden");
   document.getElementById("gameArea").classList.add("hidden");
   document.getElementById("roomSection").classList.add("hidden");
+  document.getElementById("learnArea").classList.add("hidden");
   document.getElementById("settings").classList.remove("hidden");
   myScore = 0; round = 1; previousWord = ""; players = [];
   if (peer) { try { peer.destroy(); } catch(e) {} peer = null; }
@@ -409,6 +474,7 @@ document.getElementById("noBtn").onclick = () => onAnswer(false);
 document.getElementById("nextBtn").onclick = nextQuestion;
 document.getElementById("backToTitleBtn").onclick = backToTitle;
 document.getElementById("restartBtn").onclick = restartGame;
+document.getElementById("learnBackBtn").onclick = backToTitle;
 
 const joinId = new URLSearchParams(location.search).get("join");
 if (joinId) {
