@@ -34,15 +34,70 @@
   .leaderboard { margin-top:12px; text-align:left; font-size:.95rem; max-height:180px; overflow-y:auto; }
   .leaderboard div { padding:4px 0; border-bottom:1px solid #333; }
   .hidden { display:none; }
+  .explanation { display:block; margin-top:6px; font-size:.95rem; line-height:1.55; font-weight:normal; color:#eee; overflow-wrap:anywhere; }
+  .shortcut { font-size:.8rem; color:#aaa; margin:6px 0 12px; }
+  .mistakes { margin:12px 0; text-align:left; font-size:.92rem; line-height:1.5; }
+  .mistakes h3 { margin:0 0 6px; font-size:1.1rem; }
+  .mistakes ul { list-style:none; padding:0; margin:0; max-height:260px; overflow-y:auto; }
+  .mistakes li { background:#0f3460; border-radius:8px; padding:8px 10px; margin-bottom:6px; overflow-wrap:anywhere; }
+  .word { overflow-wrap:anywhere; }
   .room-code-big { font-size:1.4rem; letter-spacing:2px; margin:6px 0; color:#e94560; }
   button:disabled { opacity:0.5; cursor:not-allowed; }
   .learn-list { text-align:left; max-height:60vh; overflow-y:auto; padding:8px; }
   .keyword-item { background:#0f3460; border-radius:10px; padding:12px 14px; margin-bottom:10px; }
   .keyword-name { font-size:1.15rem; font-weight:bold; color:#e94560; margin-bottom:4px; }
   .keyword-desc { font-size:0.92rem; line-height:1.5; color:#ddd; }
+
+  html, body { width:100%; margin:0; }
+  body { background:#16213e; min-height:100vh; min-height:100dvh; overflow-x:hidden; font-size:clamp(1rem, .85rem + .4vw, 1.35rem); }
+  .game { width:100vw; height:100vh; height:100dvh; max-width:none; border-radius:0; box-shadow:none; padding:clamp(12px, 3vh, 32px) clamp(14px, 4vw, 64px); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow-x:hidden; overflow-y:auto; }
+  .game > * { width:100%; max-width:960px; flex-shrink:0; }
+  .game > h1 { margin-top:44px; margin-bottom:12px; font-size:clamp(1.8rem, 1.3rem + 2vw, 3.2rem); }
+  .game > .hidden { display:none !important; }
+  .game::before, .game::after { content:""; flex:1 0 0; min-height:0; }
+  .intro { font-size:clamp(.95rem, .85rem + .3vw, 1.2rem); }
+  input, select { font-size:clamp(1rem, .9rem + .2vw, 1.15rem); }
+  input[type="checkbox"] { width:auto; vertical-align:middle; }
+  .settings { font-size:clamp(1rem, .9rem + .3vw, 1.25rem); }
+  .stats { font-size:clamp(1.05rem, .9rem + .5vw, 1.5rem); overflow-wrap:anywhere; }
+  .timer { font-size:clamp(1.5rem, 1rem + 1.5vw, 2.6rem); }
+  .word { font-size:clamp(2.8rem, 1rem + 7vw, 6.5rem); padding:clamp(18px, 4vh, 44px) 12px; min-height:clamp(90px, 18vh, 220px); margin:clamp(12px, 2.5vh, 28px) 0; line-height:1.15; }
+  .buttons { gap:clamp(12px, 3vw, 32px); margin:clamp(12px, 2.5vh, 28px) 0; flex-wrap:nowrap; }
+  .yes, .no { flex:1 1 0; max-width:340px; min-height:clamp(64px, 10vh, 112px); padding:12px; font-size:clamp(1.6rem, 1rem + 2vw, 2.8rem); font-weight:bold; }
+  .start, .restart { font-size:clamp(1rem, .9rem + .3vw, 1.25rem); }
+  .feedback { font-size:clamp(1.2rem, 1rem + .6vw, 1.8rem); }
+  .explanation { font-size:clamp(.95rem, .85rem + .35vw, 1.3rem); }
+  .shortcut { font-size:clamp(.8rem, .75rem + .15vw, 1rem); }
+  .learn-list { max-height:65vh; max-height:65dvh; overflow-y:auto; }
+  .keyword-name { font-size:clamp(1.15rem, 1rem + .4vw, 1.5rem); }
+  .keyword-desc { font-size:clamp(.92rem, .85rem + .25vw, 1.15rem); }
+  .leaderboard { max-height:35vh; max-height:35dvh; overflow-y:auto; font-size:clamp(.95rem, .85rem + .3vw, 1.25rem); overflow-wrap:anywhere; }
+  .mistakes { font-size:clamp(.92rem, .85rem + .25vw, 1.15rem); }
+  .player-list { max-height:20vh; font-size:clamp(.9rem, .85rem + .15vw, 1.1rem); overflow-wrap:anywhere; }
+  button#fullscreenBtn { position:fixed; top:max(10px, env(safe-area-inset-top)); right:max(10px, env(safe-area-inset-right)); z-index:100; padding:8px 12px; margin:0; font-size:.9rem; background:#0f3460; color:#eee; border:1px solid #35558a; }
+  button#fullscreenBtn.hidden { display:none; }
+  @media (min-width:600px) {
+    .game > h1 { margin-top:0; }
+    .game { padding-top:64px; }
+  }
+  @media (max-height:500px) {
+    .game > h1 { margin-top:0; }
+    .word { min-height:72px; font-size:clamp(2.4rem, 10vh, 4rem); padding:10px; }
+    .yes, .no { min-height:52px; }
+  }
+  .game:has(#settings.hidden) > .intro { display:none; }
+  @media (min-width:600px) and (min-height:600px) {
+    .game:has(#settings:not(.hidden)) > .intro { display:block; }
+  }
+  @media (max-width:599px) {
+    .intro { padding:10px 12px; margin:8px 0 12px; font-size:.9rem; line-height:1.4; }
+    .game > h1 { margin-top:28px; }
+    .game { padding-top:12px; }
+  }
 </style>
 </head>
 <body>
+<button type="button" id="fullscreenBtn" class="hidden" aria-pressed="false">⛶ 全螢幕</button>
 <div class="game">
   <h1>C叭答</h1>
   <div class="intro">
@@ -67,6 +122,7 @@
     <label>題數：<input type="number" id="totalRounds" value="10" min="5" max="30"></label>
     <label>每題秒數：<input type="number" id="timePerQuestion" value="7" min="3" max="15"></label>
     <label><input type="checkbox" id="voiceEnabled" checked> 唸出單字</label>
+    <label><input type="checkbox" id="includeC99"> 包含 C99 關鍵字</label>
     <div style="margin-top:8px;">
       <input type="text" id="joinCodeInput" placeholder="輸入房間代碼加入" style="width:140px; margin-right:6px;">
       <button class="start" id="joinBtn" style="padding:10px 18px;">加入</button>
@@ -92,11 +148,13 @@
       <button class="yes" id="yesBtn">是</button>
       <button class="no" id="noBtn">不是</button>
     </div>
+    <div class="shortcut">快捷鍵：Y/← 是、N/→ 不是、Enter/Space 下一題</div>
     <button class="start" id="nextBtn" style="display:none;">下一題</button>
   </div>
 
   <div id="learnArea" class="hidden">
     <h2>C 語言關鍵字學習</h2>
+    <label style="display:block;margin-bottom:8px;"><input type="checkbox" id="learnIncludeC99"> 包含 C99 關鍵字</label>
     <div class="learn-list" id="learnList"></div>
     <button class="restart" id="learnBackBtn">回到標題</button>
   </div>
@@ -104,6 +162,10 @@
   <div id="resultArea" class="hidden">
     <h2>排行榜</h2>
     <div class="leaderboard" id="leaderboard"></div>
+    <div class="mistakes" id="mistakes">
+      <h3>我答錯的字</h3>
+      <ul id="mistakeList"></ul>
+    </div>
     <button class="restart" id="backToTitleBtn">回到標題</button>
     <button class="restart" id="restartBtn">再來一局</button>
   </div>
@@ -145,13 +207,78 @@ const keywordData = [
   { name: "while", desc: "while 迴圈。", usage: "while(condition){ ... }" }
 ];
 
-const keywords = keywordData.map(k => k.name);
-const nonKeywords = ["include","printf","main","integer","function","array","pointer","string","number","true","false","null","define","header","library","variable","loop","condition","class","public","private","print","input","output","file","open","close","hello","world","code","program","compile","run","error","malloc","free","scanf","strlen"];
+const c99KeywordData = [
+  { name: "inline", desc: "C99 新增，建議編譯器將函數展開，減少呼叫開銷。", usage: "inline int square(int x){ return x * x; }" },
+  { name: "restrict", desc: "C99 新增，表示此指標獨占存取某塊記憶體，方便編譯器優化。", usage: "void add(int * restrict a, int * restrict b);" },
+  { name: "_Bool", desc: "C99 新增的布林型別，值為 0 或 1。", usage: "_Bool done = 1;" },
+  { name: "_Complex", desc: "C99 新增，用來宣告複數型別。", usage: "#include <complex.h>\ndouble _Complex z = 1.0 + 2.0 * I;" },
+  { name: "_Imaginary", desc: "C99 新增的純虛數型別，編譯器不一定支援。", usage: "double _Imaginary y;" }
+];
+const baseKeywordCount = keywordData.length;
+let includeC99 = false;
+const nonKeywordData = [
+  ...["Int", "While", "Char", "Return", "VOID", "ELSE"].map(name => ({ name, hint: "C 區分大小寫，要寫 " + name.toLowerCase() })),
+  { name: "NULL", hint: "NULL 是標準函式庫定義的空指標巨集，不是關鍵字" },
+  { name: "null", hint: "null 常見於其他語言；C 的空指標通常用 NULL" },
+  { name: "bool", hint: "C23 之前不是關鍵字；C99 要用 _Bool 或 <stdbool.h>" },
+  { name: "true", hint: "C23 之前不是關鍵字；C99 可透過 <stdbool.h> 使用" },
+  { name: "false", hint: "C23 之前不是關鍵字；C99 可透過 <stdbool.h> 使用" },
+  { name: "string", hint: "C 沒有內建 string 型別，字串使用 char 陣列" },
+  { name: "new", hint: "new 是 C++ 等語言的關鍵字；C 用 malloc 配置記憶體" },
+  { name: "delete", hint: "delete 是 C++ 的關鍵字；C 用 free 釋放記憶體" },
+  ...["this", "class", "public", "private", "try", "catch", "throw"].map(name => ({ name, hint: name + " 是 C++、Java 等語言的關鍵字，C 本身沒有這個關鍵字" })),
+  ...["var", "let", "function"].map(name => ({ name, hint: name + " 是 JavaScript 的關鍵字" })),
+  ...["def", "elif"].map(name => ({ name, hint: name === "elif" ? "elif 是 Python 的關鍵字；C 的前處理器才有 #elif 指令" : "def 是 Python 用來定義函數的關鍵字" })),
+  ...["printf", "scanf", "malloc", "free", "strlen", "calloc", "puts"].map(name => ({ name, hint: "是標準函式庫函數，不是關鍵字" })),
+  { name: "main", hint: "main 是程式進入點的函數名稱，不是關鍵字" },
+  ...["include", "define", "ifdef"].map(name => ({ name, hint: "是前處理指令，寫成 #" + name + "，不是關鍵字" })),
+  { name: "EOF", hint: "EOF 是 stdio.h 定義的巨集，不是關鍵字" }
+];
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+function cleanName(value) {
+  if (typeof value !== "string") return "玩家";
+  return Array.from(value.trim()).slice(0, 12).join("").trim() || "玩家";
+}
+function clampSetting(id, min, max, fallback) {
+  const raw = document.getElementById(id).value;
+  const n = raw.trim() === "" ? NaN : Number(raw);
+  const value = Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+  document.getElementById(id).value = String(value);
+  return value;
+}
+function setC99(enabled) {
+  includeC99 = !!enabled;
+  keywordData.length = baseKeywordCount;
+  if (includeC99) keywordData.push(...c99KeywordData);
+  document.getElementById("includeC99").checked = includeC99;
+  document.getElementById("learnIncludeC99").checked = includeC99;
+}
+function updateScore() {
+  document.getElementById("myScore").innerHTML = `${esc(myName)} 的分數：<b>${esc(myScore)}</b>`;
+}
+function sendTo(conn, data) {
+  if (conn && conn.open) {
+    try { conn.send(data); } catch(e) { console.error(e); }
+  }
+}
+function explanationFor(word, isKey) {
+  if (isKey) {
+    const k = keywordData.find(x => x.name === word);
+    return word + " 是 C 關鍵字" + (k ? "：" + k.desc : "");
+  }
+  const d = nonKeywordData.find(x => x.name === word);
+  return word + " 不是 C 關鍵字" + (d ? "：" + d.hint : "");
+}
 
 let peer, isHost = false, roomId = "", players = [], myId = "", myName = "玩家", myScore = 0;
 let round = 1, maxRounds = 10, timePerQuestion = 7, timeLeft = 7;
-let timerInterval, currentIsKeyword = false, currentWord = "", previousWord = "", answered = false, voiceEnabled = true, isOnline = false;
+let timerInterval, advanceTimer, currentIsKeyword = false, currentWord = "", answered = false, voiceEnabled = true, isOnline = false;
 let audioCtx, myConn = null;
+let deck = [], mistakes = [], gameId = 0, questionActive = false, resultShown = false;
+let hostRoundOpen = false, hostResolved = new Set(), hostParticipants = new Set();
 
 function getAudioCtx() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
 function playTone(f, d, t="sine", v=0.16) {
@@ -167,14 +294,31 @@ function playCorrect() { playTone(920,0.13); setTimeout(()=>playTone(1220,0.09),
 function playWrong() { playTone(190,0.26,"square",0.15); }
 function playTimeout() { playTone(400,0.32,"triangle",0.16); }
 
-function randomItem(a) { return a[Math.floor(Math.random()*a.length)]; }
-function getUniqueWord() {
-  let w, tries=0;
-  do {
-    currentIsKeyword = Math.random() < 0.5;
-    w = currentIsKeyword ? randomItem(keywords) : randomItem(nonKeywords);
-  } while (w === previousWord && ++tries < 12);
-  previousWord = w; return w;
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+function buildDeck() {
+  let keyCount = Math.floor(maxRounds / 2);
+  if (maxRounds % 2 === 1 && Math.random() < 0.5) keyCount++;
+  deck = shuffle([
+    ...shuffle(keywordData).slice(0, keyCount).map(k => ({ word: k.name, isKey: true })),
+    ...shuffle(nonKeywordData).slice(0, maxRounds - keyCount).map(d => ({ word: d.name, isKey: false }))
+  ]);
+}
+function resetLocalGame() {
+  clearInterval(timerInterval);
+  clearTimeout(advanceTimer);
+  myScore = 0; round = 1; answered = false; mistakes = [];
+  questionActive = false; resultShown = false;
+  currentWord = "";
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("feedback").textContent = "";
+  updateScore();
 }
 function speak(t) {
   if (!voiceEnabled || !window.speechSynthesis) return;
@@ -184,12 +328,12 @@ function speak(t) {
 }
 
 function broadcast(data) {
-  players.forEach(p => { if (p.conn && p.conn.open) p.conn.send(data); });
+  players.forEach(p => sendTo(p.conn, data));
 }
 
 function updatePlayerList() {
   const el = document.getElementById("playerList");
-  el.innerHTML = players.map(p => `${p.name} (${p.score}分)`).join("<br>") || "等待玩家加入...";
+  el.innerHTML = players.map(p => `${esc(p.name)} (${esc(p.score)}分)`).join("<br>") || "等待玩家加入...";
   if (players.length > 0 && isHost) document.getElementById("beginBtn").style.display = "inline-block";
 }
 
@@ -214,18 +358,19 @@ function showLearnMode() {
   const list = document.getElementById("learnList");
   list.innerHTML = keywordData.map(k => `
     <div class="keyword-item">
-      <div class="keyword-name">${k.name}</div>
-      <div class="keyword-desc"><strong>解釋：</strong>${k.desc}<br><strong>用法：</strong><code>${k.usage}</code></div>
+      <div class="keyword-name">${esc(k.name)}</div>
+      <div class="keyword-desc"><strong>解釋：</strong>${esc(k.desc)}<br><strong>用法：</strong><code>${esc(k.usage)}</code></div>
     </div>
   `).join("");
 }
 
 function start() {
-  myName = document.getElementById("playerName").value.trim() || "玩家";
+  myName = cleanName(document.getElementById("playerName").value);
   const mode = document.getElementById("modeSelect").value;
-  maxRounds = +document.getElementById("totalRounds").value || 10;
-  timePerQuestion = +document.getElementById("timePerQuestion").value || 7;
+  maxRounds = clampSetting("totalRounds", 5, 30, 10);
+  timePerQuestion = clampSetting("timePerQuestion", 3, 15, 7);
   voiceEnabled = document.getElementById("voiceEnabled").checked;
+  setC99(document.getElementById("includeC99").checked);
 
   if (mode === "learn") {
     showLearnMode();
@@ -233,12 +378,13 @@ function start() {
   }
 
   isOnline = mode === "online";
-  myScore = 0; round = 1; previousWord = ""; players = [];
+  players = [];
+  resetLocalGame();
 
   if (!isOnline) {
     document.getElementById("settings").classList.add("hidden");
     document.getElementById("gameArea").classList.remove("hidden");
-    document.getElementById("myScore").innerHTML = `${myName} 的分數：<b>0</b>`;
+    buildDeck();
     showWord();
     return;
   }
@@ -265,21 +411,26 @@ function start() {
     if (players.length >= 50) { conn.close(); return; }
     conn.on("open", () => {
       conn.on("data", data => {
+        if (!isHost || !data || typeof data !== "object") return;
         if (data.type === "join") {
-          const player = { id: conn.peer, name: data.name || "玩家", score: 0, conn };
+          if (players.some(p => p.id === conn.peer)) return;
+          if (players.length >= 50) { conn.close(); return; }
+          const player = { id: conn.peer, name: cleanName(data.name), score: 0, conn };
           players.push(player);
           updatePlayerList();
+          return;
         }
-        if (data.type === "score") {
-          const p = players.find(x => x.id === conn.peer);
-          if (p) {
-            p.score = data.score;
-            updatePlayerList();
-          }
+        if (data.type === "answer" || data.type === "timeout") {
+          const p = players.find(x => x.id === conn.peer && x.conn === conn);
+          if (!p) return;
+          if (!hostRoundOpen || data.game !== gameId || data.round !== round || hostResolved.has(p.id)) return;
+          if (!hostParticipants.has(p.id)) return;
+          if (data.type === "answer" && typeof data.yes !== "boolean") return;
+          judgeHostPlayer(p, data.type === "timeout" ? null : data.yes);
         }
       });
       conn.on("close", () => {
-        players = players.filter(p => p.id !== conn.peer);
+        players = players.filter(p => !(p.id === conn.peer && p.conn === conn));
         updatePlayerList();
       });
     });
@@ -287,8 +438,10 @@ function start() {
 }
 
 function join(id) {
-  myName = document.getElementById("playerName").value.trim() || "玩家";
+  myName = cleanName(document.getElementById("playerName").value);
+  voiceEnabled = document.getElementById("voiceEnabled").checked;
   isOnline = true; isHost = false;
+  resetLocalGame();
   peer = new Peer();
   peer.on("open", pid => {
     myId = pid;
@@ -297,7 +450,10 @@ function join(id) {
       myConn.send({ type: "join", name: myName });
       document.getElementById("settings").classList.add("hidden");
       document.getElementById("gameArea").classList.remove("hidden");
-      document.getElementById("myScore").innerHTML = `${myName} 的分數：<b>0</b>`;
+      updateScore();
+      setButtonsEnabled(false);
+      document.getElementById("feedback").textContent = "等待主持人開始...";
+      document.getElementById("feedback").className = "feedback";
       myConn.on("data", data => handleHostMessage(data));
     });
   });
@@ -305,82 +461,164 @@ function join(id) {
 }
 
 function handleHostMessage(data) {
+  if (!data || typeof data !== "object") return;
   if (data.type === "word") {
-    currentWord = data.word;
-    currentIsKeyword = data.isKey;
-    round = data.round;
-    answered = false;
+    currentWord = String(data.word ?? "");
+    currentIsKeyword = false;
+    round = Number(data.round);
+    gameId = Number(data.game);
+    const t = Number(data.timePerQuestion);
+    if (Number.isFinite(t)) timePerQuestion = Math.min(15, Math.max(3, Math.round(t)));
+    setC99(data.includeC99 === true);
+    answered = false; resultShown = false; questionActive = true;
     document.getElementById("word").textContent = currentWord;
     document.getElementById("word").className = "word";
     document.getElementById("feedback").textContent = "";
+    document.getElementById("feedback").className = "feedback";
+    document.getElementById("nextBtn").style.display = "none";
     setButtonsEnabled(true);
     startTimer();
     speak(currentWord);
   }
+  if (data.type === "result") {
+    if (!questionActive || resultShown || data.game !== gameId || data.round !== round) return;
+    const score = Number(data.score);
+    if (Number.isFinite(score)) myScore = score;
+    showResult(data.correct === true, data.isKey === true, String(data.explanation ?? ""), data.timedOut === true);
+  }
   if (data.type === "leaderboard") {
-    showLeaderboard(data.ranking);
+    clearInterval(timerInterval);
+    questionActive = false;
+    answered = true;
+    setButtonsEnabled(false);
+    showLeaderboard(Array.isArray(data.ranking) ? data.ranking : []);
   }
   if (data.type === "restart") {
-    myScore = 0;
-    round = 1;
-    previousWord = "";
+    resetLocalGame();
+    gameId = Number(data.game);
+    setButtonsEnabled(false);
     document.getElementById("resultArea").classList.add("hidden");
     document.getElementById("gameArea").classList.remove("hidden");
-    document.getElementById("myScore").innerHTML = `${myName} 的分數：<b>0</b>`;
   }
 }
 
 function showWord() {
   if (round > maxRounds) { finishGame(); return; }
-  answered = false;
+  clearTimeout(advanceTimer);
+  answered = false; resultShown = false; questionActive = true;
   setButtonsEnabled(true);
   document.getElementById("nextBtn").style.display = "none";
-  if (isHost || !isOnline) currentWord = getUniqueWord();
+  const q = deck[round - 1];
+  currentWord = q.word;
+  currentIsKeyword = q.isKey;
   document.getElementById("word").textContent = currentWord;
   document.getElementById("word").className = "word";
   document.getElementById("feedback").textContent = "";
+  document.getElementById("feedback").className = "feedback";
+  if (isHost) {
+    hostRoundOpen = true;
+    hostResolved = new Set();
+    hostParticipants = new Set(players.map(p => p.id));
+    broadcast({ type: "word", word: currentWord, round, game: gameId, timePerQuestion, includeC99 });
+  }
   startTimer();
   speak(currentWord);
-  if (isHost) broadcast({ type: "word", word: currentWord, isKey: currentIsKeyword, round });
 }
 
+function judgeHostPlayer(p, yes) {
+  if (!isHost || !p || !hostRoundOpen || hostResolved.has(p.id)) return;
+  hostResolved.add(p.id);
+  const timedOut = yes === null;
+  const correct = !timedOut && yes === currentIsKeyword;
+  if (!timedOut) p.score += correct ? 1 : -1;
+  const result = {
+    type: "result", round, game: gameId, correct, isKey: currentIsKeyword,
+    score: p.score, timedOut, explanation: explanationFor(currentWord, currentIsKeyword)
+  };
+  if (p.id === myId) {
+    myScore = p.score;
+    showResult(correct, currentIsKeyword, result.explanation, timedOut);
+    document.getElementById("nextBtn").style.display = "inline-block";
+  } else {
+    sendTo(p.conn, result);
+  }
+  updatePlayerList();
+}
+
+function closeHostRound() {
+  if (!isHost || !hostRoundOpen) return;
+  players.forEach(p => {
+    if (hostParticipants.has(p.id) && !hostResolved.has(p.id)) judgeHostPlayer(p, null);
+  });
+  hostRoundOpen = false;
+}
+
+function showResult(correct, isKey, explanation, timedOut) {
+  if (resultShown) return;
+  resultShown = true;
+  answered = true;
+  clearInterval(timerInterval);
+  setButtonsEnabled(false);
+  const wordEl = document.getElementById("word");
+  const fb = document.getElementById("feedback");
+  let title;
+  if (timedOut) {
+    title = "時間到！未作答";
+    fb.className = "feedback timeout";
+    if (!currentClientTimedOut) playTimeout();
+  } else if (correct) {
+    title = "正確！ +1";
+    fb.className = "feedback correct";
+    wordEl.classList.add("correct-effect"); playCorrect();
+  } else {
+    title = "錯誤！ -1";
+    fb.className = "feedback wrong";
+    wordEl.classList.add("wrong-effect"); playWrong();
+  }
+  currentClientTimedOut = false;
+  fb.textContent = title;
+  const detail = document.createElement("span");
+  detail.className = "explanation";
+  detail.textContent = explanation;
+  fb.appendChild(detail);
+  if (!correct) mistakes.push({ word: currentWord, explanation, timedOut });
+  updateScore();
+
+  if (!isOnline) {
+    document.getElementById("nextBtn").style.display = "inline-block";
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(() => {
+      if (!isOnline && questionActive) nextQuestion();
+    }, correct ? 1200 : 2500);
+  }
+}
+
+let currentClientTimedOut = false;
+
 function onAnswer(yes) {
-  if (answered) return;
+  if (answered || !questionActive) return;
   answered = true;
   setButtonsEnabled(false);
   clearInterval(timerInterval);
 
-  const correct = yes === currentIsKeyword;
-  const wordEl = document.getElementById("word");
-  const fb = document.getElementById("feedback");
-  const delta = correct ? 1 : -1;
-  myScore += delta;
-
-  if (correct) {
-    fb.textContent = "正確！ +1"; fb.className = "feedback correct";
-    wordEl.classList.add("correct-effect"); playCorrect();
-  } else {
-    fb.textContent = "錯誤！ -1"; fb.className = "feedback wrong";
-    wordEl.classList.add("wrong-effect"); playWrong();
-  }
-  document.getElementById("myScore").innerHTML = `${myName} 的分數：<b>${myScore}</b>`;
-
   if (isHost) {
-    const me = players.find(p => p.id === myId);
-    if (me) me.score = myScore;
-    updatePlayerList();
-    document.getElementById("nextBtn").style.display = "inline-block";
-  } else if (myConn && myConn.open) {
-    myConn.send({ type: "score", score: myScore });
-  } else if (!isOnline) {
-    round++;
-    setTimeout(showWord, 1000);
+    judgeHostPlayer(players.find(p => p.id === myId), yes);
+  } else if (isOnline) {
+    document.getElementById("feedback").textContent = "等待主持人判定...";
+    document.getElementById("feedback").className = "feedback";
+    if (myConn && myConn.open) sendTo(myConn, { type: "answer", yes, round, game: gameId });
+    else document.getElementById("feedback").textContent = "連線已中斷，無法送出答案";
+  } else {
+    const correct = yes === currentIsKeyword;
+    myScore += correct ? 1 : -1;
+    showResult(correct, currentIsKeyword, explanationFor(currentWord, currentIsKeyword), false);
   }
 }
 
 function startTimer() {
   timeLeft = timePerQuestion;
   document.getElementById("timer").textContent = timeLeft;
+  document.getElementById("timer").classList.remove("warning");
   clearInterval(timerInterval);
   timerInterval = setInterval(() => {
     timeLeft--;
@@ -391,30 +629,42 @@ function startTimer() {
 }
 
 function onTimeout() {
-  if (answered) return;
+  if (answered || !questionActive) return;
   answered = true;
   setButtonsEnabled(false);
-  document.getElementById("feedback").textContent = "時間到！未作答";
-  document.getElementById("feedback").className = "feedback timeout";
-  playTimeout();
+  clearInterval(timerInterval);
   if (isHost) {
-    document.getElementById("nextBtn").style.display = "inline-block";
-  } else if (!isOnline) {
-    round++;
-    setTimeout(showWord, 1100);
+    judgeHostPlayer(players.find(p => p.id === myId), null);
+  } else if (isOnline) {
+    document.getElementById("feedback").textContent = "時間到！未作答";
+    document.getElementById("feedback").className = "feedback timeout";
+    currentClientTimedOut = true;
+    playTimeout();
+    sendTo(myConn, { type: "timeout", round, game: gameId });
+  } else {
+    showResult(false, currentIsKeyword, explanationFor(currentWord, currentIsKeyword), true);
   }
 }
 
 function nextQuestion() {
+  if (!questionActive || (isOnline && !isHost)) return;
+  if (!answered || !resultShown) return;
+  clearInterval(timerInterval);
+  clearTimeout(advanceTimer);
   document.getElementById("nextBtn").style.display = "none";
+  if (isHost) closeHostRound();
+  questionActive = false;
   round++;
   showWord();
 }
 
 function finishGame() {
   clearInterval(timerInterval);
+  clearTimeout(advanceTimer);
+  questionActive = false;
   document.getElementById("gameArea").classList.add("hidden");
   if (isHost) {
+    hostRoundOpen = false;
     const ranking = players.map(p => ({ name: p.name, score: p.score })).sort((a,b) => b.score - a.score);
     broadcast({ type: "leaderboard", ranking });
     showLeaderboard(ranking);
@@ -424,37 +674,54 @@ function finishGame() {
 }
 
 function showLeaderboard(ranking) {
+  document.getElementById("gameArea").classList.add("hidden");
   document.getElementById("resultArea").classList.remove("hidden");
   const el = document.getElementById("leaderboard");
-  el.innerHTML = ranking.map((p, i) => `<div>${i+1}. ${p.name}　${p.score} 分</div>`).join("");
+  el.innerHTML = ranking.filter(p => p && typeof p === "object")
+    .map((p, i) => `<div>${i+1}. ${esc(p.name)}　${esc(p.score)} 分</div>`).join("");
+  document.getElementById("mistakeList").innerHTML = mistakes.length
+    ? mistakes.map(m => `<li>${esc(m.explanation)} ${m.timedOut ? "（時間到）" : "（答錯）"}</li>`).join("")
+    : "<li>全部答對，沒有錯題！</li>";
 }
 
 function backToTitle() {
+  clearInterval(timerInterval);
+  clearTimeout(advanceTimer);
   document.getElementById("resultArea").classList.add("hidden");
   document.getElementById("gameArea").classList.add("hidden");
   document.getElementById("roomSection").classList.add("hidden");
   document.getElementById("learnArea").classList.add("hidden");
   document.getElementById("settings").classList.remove("hidden");
-  myScore = 0; round = 1; previousWord = ""; players = [];
+  resetLocalGame(); players = [];
+  hostRoundOpen = false;
+  currentClientTimedOut = false;
   if (peer) { try { peer.destroy(); } catch(e) {} peer = null; }
   isHost = false; isOnline = false; myConn = null;
+  document.getElementById("word").textContent = "";
+  document.getElementById("word").className = "word";
+  document.getElementById("timer").textContent = "";
 }
 
 function restartGame() {
-  myScore = 0; round = 1; previousWord = ""; answered = false;
-  clearInterval(timerInterval);
+  resetLocalGame();
   document.getElementById("resultArea").classList.add("hidden");
   document.getElementById("gameArea").classList.remove("hidden");
-  document.getElementById("myScore").innerHTML = `${myName} 的分數：<b>0</b>`;
   if (isOnline && isHost) {
     players.forEach(p => p.score = 0);
+    gameId++;
+    hostRoundOpen = false;
+    buildDeck();
     updatePlayerList();
-    broadcast({ type: "restart" });
+    broadcast({ type: "restart", game: gameId });
     showWord();
   } else if (!isOnline) {
+    buildDeck();
     showWord();
   } else {
+    // 線上玩家要等主持人重新開始；保留剛才的錯題，直到主持人送出 restart。
     document.getElementById("feedback").textContent = "等待主持人重新開始...";
+    document.getElementById("feedback").className = "feedback";
+    setButtonsEnabled(false);
   }
 }
 
@@ -467,6 +734,11 @@ document.getElementById("joinBtn").onclick = () => {
 document.getElementById("beginBtn").onclick = () => {
   document.getElementById("roomSection").classList.add("hidden");
   document.getElementById("gameArea").classList.remove("hidden");
+  players.forEach(p => p.score = 0);
+  gameId++;
+  resetLocalGame();
+  buildDeck();
+  updatePlayerList();
   showWord();
 };
 document.getElementById("yesBtn").onclick = () => onAnswer(true);
@@ -475,6 +747,69 @@ document.getElementById("nextBtn").onclick = nextQuestion;
 document.getElementById("backToTitleBtn").onclick = backToTitle;
 document.getElementById("restartBtn").onclick = restartGame;
 document.getElementById("learnBackBtn").onclick = backToTitle;
+document.getElementById("learnIncludeC99").onchange = e => {
+  setC99(e.target.checked);
+  showLearnMode();
+};
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("gameArea").classList.contains("hidden")) return;
+  if (e.target && e.target.id === "fullscreenBtn" && (e.key === "Enter" || e.key === " ")) return;
+  if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+  const target = e.target;
+  if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+  const key = e.key;
+  if (key === "y" || key === "Y" || key === "ArrowLeft" || key === "n" || key === "N" || key === "ArrowRight") {
+    e.preventDefault();
+    if (e.repeat) return;
+    onAnswer(key === "y" || key === "Y" || key === "ArrowLeft");
+  } else if (key === "Enter" || key === " " || key === "Spacebar") {
+    const next = document.getElementById("nextBtn");
+    const nextVisible = getComputedStyle(next).display !== "none";
+    if (nextVisible) {
+      e.preventDefault();
+      if (!e.repeat) nextQuestion();
+    } else if (target && target.tagName === "BUTTON") {
+      e.preventDefault();
+    }
+  }
+});
+document.addEventListener("keyup", e => {
+  if (document.getElementById("gameArea").classList.contains("hidden")) return;
+  if (e.target && e.target.id === "fullscreenBtn") return;
+  if ((e.key === " " || e.key === "Enter") && e.target && e.target.tagName === "BUTTON" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    e.preventDefault();
+  }
+});
+
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+const fsRoot = document.documentElement;
+const requestFS = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen || fsRoot.webkitRequestFullScreen;
+const exitFS = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || null;
+}
+function syncFullscreen() {
+  const active = !!fullscreenElement();
+  fullscreenBtn.textContent = active ? "離開全螢幕" : "⛶ 全螢幕";
+  fullscreenBtn.setAttribute("aria-pressed", String(active));
+}
+const fsEnabled = document.fullscreenEnabled ?? document.webkitFullscreenEnabled;
+if (requestFS && exitFS && fsEnabled !== false) {
+  fullscreenBtn.classList.remove("hidden");
+  fullscreenBtn.addEventListener("click", async () => {
+    try {
+      if (fullscreenElement()) await exitFS.call(document);
+      else await requestFS.call(fsRoot);
+    } catch(e) {
+      console.warn("無法切換全螢幕", e);
+    }
+    syncFullscreen();
+  });
+  document.addEventListener("fullscreenchange", syncFullscreen);
+  document.addEventListener("webkitfullscreenchange", syncFullscreen);
+  syncFullscreen();
+}
 
 const joinId = new URLSearchParams(location.search).get("join");
 if (joinId) {
